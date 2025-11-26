@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto: "Robot sigue"</title>
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body class="bg-primary text-text font-inter antialiased transition-colors duration-300">
+    <div class="container">
+        <header class="main-header">
+            <h1 class="main-title">
+               "Robot sigue luz"
+            </h1>
+            <p class="subtitle">
+                Instituto Parroquial El Obraje - Laboratorio de Hardware - 5°C<br>
+                Integrantes: Lane Ignacio, Fernandez Santiago, Fernandez Octavio, Aloy Tomás
+            </p>
+        </header>
+        <main class="content-wrapper">
+
+            <section class="content-section">
+                <h2 class="section-title text-accent-cyan-light">Introducción</h2>
+                <p>
+                  El proyecto "Robot Sigue Luz" tiene como objetivo diseñar y construir un robot capaz de detectar y seguir una fuente de luz. Este tipo de robot es 
+                  comúnmente utilizado en aplicaciones de robótica educativa y en competiciones de robótica.<br> 
+                  El robot utiliza sensores de luz para detectar la intensidad de la luz en su entorno. Cuando uno de los sensores detecta una mayor intensidad de luz, 
+                  el microcontrolador ajusta la velocidad de los motores para dirigir el robot hacia la fuente de luz. 
+                </p>
+            </section>
+
+            <section class="content-section">
+                <h2 class="section-title text-accent-skyblue-light">Lista de materiales</h2>
+                <p>
+                    - 1 Placa Arduino Uno<br>
+                    - 2 Sensores de luz (LDR)<br>
+                    - 2 Motores DC con ruedas<br>
+                    - 1 Chasis para robot<br>
+                    - 1 Driver de motor (L298N)<br>
+                    - Cables de conexión<br>
+                    - Batería recargable o pack de pilas<br>
+                </p>
+            </section>
+
+            <section class="content-section">
+                <h2 class="section-title text-accent-cyan-light">Esquema de conexiones</h2>
+                
+            </section>
+
+            <section class="content-section">
+                <h2 class="section-title text-accent-skyblue-light">Guía de ensamblaje</h2>
+                <p>
+                    1. Monta los motores en el chasis del robot.<br>
+                    2. Conecta los sensores de luz (LDR) al frente del robot.<br>
+                    3. Conecta los motores al driver de motor (L298N).<br>
+                    4. Conecta el driver de motor a la placa Arduino.<br>
+                    5. Conecta los sensores de luz a las entradas analógicas de la placa Arduino.<br>
+                    6. Conecta la batería o pack de pilas para alimentar el robot.<br>
+                </p>
+                <p>
+                    ¡Así de facíl es como esnamblamos nuestro robot sigue luz!
+                </p>
+            </section>
+
+            <section class="content-section">
+                <h2 class="section-title text-accent-cyan-light">Código Fuente</h2>
+            // --- Pines Motor Derecho (M0) ---<br>
+#define M0_EN_PIN    6  // Pin D6 (Enable/Velocidad)<br>
+#define M0_IN1_PIN   5  // Pin D5 (Input 1)<br>
+#define M0_IN2_PIN   7  // Pin D7 (Input 2)<br>
+
+// // --- Pines Motor Izquierdo (M1) ---<br>
+#define M1_EN_PIN    3  // Pin D3 (Enable/Velocidad)<br>
+#define M1_IN1_PIN   2  // Pin D2 (Input 1)<br>
+#define M1_IN2_PIN   4  // Pin D4 (Input 2)<br>
+
+// // --- LED --- // //<br>
+#define LED_INTEGRADOe D8;<br>
+
+void setupMovimiento() {<br>
+  pinMode(M0_EN_PIN, OUTPUT);<br>
+  pinMode(M0_IN1_PIN, OUTPUT);<br>
+  pinMode(M0_IN2_PIN, OUTPUT);<br>
+  pinMode(M1_EN_PIN, OUTPUT);<br>
+  pinMode(M1_IN1_PIN, OUTPUT);<br>
+  pinMode(M1_IN2_PIN, OUTPUT);<br>
+}<br>
+
+// --- Funciones Básicas de Movimiento ---<br>
+void avanzar(int velocidad) {<br>
+  digitalWrite(M0_IN1_PIN, HIGH);<br> 
+  digitalWrite(M0_IN2_PIN, LOW); <br>
+  analogWrite(M0_EN_PIN, velocidad);<br>
+  digitalWrite(M1_IN1_PIN, HIGH); <br>
+  digitalWrite(M1_IN2_PIN, LOW); <br>
+  analogWrite(M1_EN_PIN, velocidad);<br>
+}<br>
+void retroceder(int velocidad) {<br>
+  digitalWrite(M0_IN1_PIN, LOW); <br>
+  digitalWrite(M0_IN2_PIN, HIGH); <br>
+  analogWrite(M0_EN_PIN, velocidad);<br>
+  digitalWrite(M1_IN1_PIN, LOW); <br>
+  digitalWrite(M1_IN2_PIN, HIGH); <br>
+  analogWrite(M1_EN_PIN, velocidad);<br>
+}<br>
+void girarDerecha(int velocidad) {<br>
+  digitalWrite(M1_IN1_PIN, HIGH); <br>
+  digitalWrite(M1_IN2_PIN, LOW); <br>
+  analogWrite(M1_EN_PIN, velocidad);<br>
+  digitalWrite(M0_IN1_PIN, LOW); <br>
+  digitalWrite(M0_IN2_PIN, HIGH); <br>
+  analogWrite(M0_EN_PIN, velocidad);<br>
+}<br>
+void girarIzquierda(int velocidad) {<br>
+  digitalWrite(M1_IN1_PIN, LOW); <br>
+  digitalWrite(M1_IN2_PIN, HIGH); <br>
+  analogWrite(M1_EN_PIN, velocidad);<br>
+  digitalWrite(M0_IN1_PIN, HIGH); <br>
+  digitalWrite(M0_IN2_PIN, LOW); <br>
+  analogWrite(M0_EN_PIN, velocidad);<br>
+}<br>
+void detener() {<br>
+  analogWrite(M0_EN_PIN, 0);<br>
+  analogWrite(M1_EN_PIN, 0);<br>
+}<br>
+#define LDR_IZQ_PIN A4<br>
+#define LDR_DER_PIN A2<br>
+
+// --- Variables de Calibración ---<br>
+// Umbral de luz: qué valor consideramos "suficiente luz" para movernos.<br>
+// ¡Calibra este valor! (Usa el sketch del Proyecto 7 para ver valores)<br>
+int UMBRAL_LUZ = 400; <br>
+
+// Tolerancia: diferencia mínima de luz para decidir girar.<br>
+// Evita que el robot "vibre" cuando la luz está al frente.<br>
+int TOLERANCIA = 50; <br>
+
+void setup() {<br>
+  setupMovimiento();<br>
+  Serial.begin(9600); // Opcional, para calibrar<br>
+}<br>
+
+void loop() {<br>
+  // Leemos los valores de los LDR.<br>
+  // IMPORTANTE: Dependiendo de cómo esté hecha la placa del LDR,<br>
+  // más luz puede ser un valor MÁS ALTO o MÁS BAJO.<br>
+  // Asumiremos que MÁS LUZ = VALOR MÁS ALTO.<br>
+  // Si tu robot huye de la luz, invierte la lógica.<br>
+  int luzIzq = analogRead(LDR_IZQ_PIN);<br>
+  int luzDer = analogRead(LDR_DER_PIN);<br>
+  // Opcional: imprimir valores para calibrar<br>
+  Serial.print("Izq: "); Serial.print(luzIzq);<br>
+  Serial.print(" | Der: "); Serial.println(luzDer);<br>                   
+
+  // --- Lógica de decisión ---<br>
+
+  if (luzIzq > (luzDer + TOLERANCIA)) {<br>
+    // 1. Hay más luz a la izquierda<br>
+    girarIzquierda(180);<br>
+    digitalWrite(LED_INTEGRADO, HIGH); // Encender LED<br>
+  } <br>
+  else if (luzDer > (luzIzq + TOLERANCIA)) {<br>
+    // 2. Hay más luz a la derecha<br>
+    girarDerecha(180);<br>
+    digitalWrite(LED_INTEGRADO, HIGH); // Encender LED<br>
+  } <br>
+  else {<br>
+    // 3. La luz está al frente (o los valores son parecidos)<br>
+    // Solo avanzamos si hay suficiente luz<br>
+    if (luzIzq > UMBRAL_LUZ && luzDer > UMBRAL_LUZ) {<br>
+      avanzar(160);<br>
+    } else {<br>
+      // No hay suficiente luz, nos detenemos<br>
+      detener();<br>
+    }
+  }
+}</code></pre>
+            </section>
+
+            <section class="content-section">
+                <h2 class="section-title text-accent-skyblue-light">Manual de usuario</h2>
+                <p>
+                    Para usar el robot sigue luz, simplemente enciéndelo y colócalo en un área con una fuente de luz. 
+                    El robot debería comenzar a moverse hacia la luz automáticamente. Asegúrate de que los sensores de luz 
+                    estén orientados hacia adelante y no estén obstruidos.
+                </p>
+            </section>
+
+        </main> <footer class="main-footer">
+            <p>Lane Ignacio, Fernandez Santiago, Fernandez Octavio, Aloy Tomás</p>
+            <p>Proyecto final - Laboratorio de hardware - 2025</p>
+        </footer>
+</body>
+</html>
